@@ -1,4 +1,4 @@
-﻿/* 心有灵犀 · 同一道题，你们会选同一个答案吗 */
+/* 心有灵犀 · 同一道题，你们会选同一个答案吗 */
 (function () {
   'use strict';
 
@@ -122,6 +122,7 @@
 
       if (match) {
         App.sfx.ok();
+        App.awardBoth(1);
         App.confetti(6);
       } else {
         App.sfx.tap();
@@ -153,21 +154,21 @@
 
     function renderResult() {
       var tier = tierFor(score);
-      var hearts = Math.max(1, score);
+      var bonus = score >= 6 ? 5 : 0;
       stage.innerHTML = head() +
         '<div class="chem-result">' +
           '<p class="result-kicker">你们答对了</p>' +
           '<p class="result-score"><b>' + score + '</b><span>/ ' + TOTAL + '</span></p>' +
           '<div class="result-tier">' + App.esc(tier.title) + '</div>' +
           '<p class="result-line">' + App.esc(tier.line) + '</p>' +
-          '<div class="result-hearts">心动值 +' + hearts + ' ♥</div>' +
+          '<div class="result-hearts">' + (bonus ? '每人额外 +' + bonus + ' ♥' : '本局已按答对题数累计') + '</div>' +
           '<div class="g-actions">' +
             '<button type="button" class="btn btn--primary btn--block" id="againBtn">再来一局</button>' +
             '<button type="button" class="btn btn--ghost btn--block" id="homeBtn">去玩别的</button>' +
           '</div>' +
         '</div>';
 
-      App.addHeart(hearts);
+      if (bonus) App.awardBoth(bonus);
       if (score >= 6) App.confetti(20);
 
       stage.querySelector('#againBtn').addEventListener('click', function () {

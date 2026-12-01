@@ -9,7 +9,6 @@
   var KEY = 'love-arcade/v1';
 
   var DEFAULTS = {
-    hearts: 0,
     sound: true,
     memoryBest: 0,
     fortune: null
@@ -91,7 +90,10 @@
   }
 
   var sfx = {
-    tap: function () { beep(620, 0.07, 'sine', 0.035); },
+    tap: function () {
+      beep(920, 0.055, 'triangle', 0.028);
+      beep(1380, 0.07, 'sine', 0.02, 0.04);
+    },
     roll: function () {
       var a = audio();
       if (!a) return;
@@ -142,25 +144,66 @@
     }, 2300);
   }
 
-  /* ---------------- 心动值 ---------------- */
-  function updateHeartUI(bump) {
-    var count = document.getElementById('heartCount');
-    if (count) count.textContent = state.hearts;
-    var chip = document.getElementById('heartBtn');
-    if (chip && bump) {
-      chip.classList.remove('bump');
-      void chip.offsetWidth;
-      chip.classList.add('bump');
+  /* ---------------- 本局双色心动值 ---------------- */
+  var session = { w: 0, z: 0 };
+
+  function scoreSide(side) { return side === 'w' ? nameA() : nameB(); }
+
+  function updateScoreUI(bumpSide) {
+    var w = document.getElementById('scoreW');
+    var z = document.getElementById('scoreZ');
+    if (w) w.textContent = session.w;
+    if (z) z.textContent = session.z;
+
+    if (bumpSide === 'w' || bumpSide === 'z') {
+      var el = document.getElementById(bumpSide === 'w' ? 'scoreW' : 'scoreZ');
+      if (el) {
+        el.classList.remove('bump');
+        void el.offsetWidth;
+        el.classList.add('bump');
+      }
     }
   }
 
-  function addHeart(n) {
-    n = n || 1;
-    state.hearts += n;
-    save();
-    updateHeartUI(true);
-    toast('心动值 +' + n + ' ♥');
-    if (state.hearts > 0 && state.hearts % 30 === 0) confetti(12);
+  function floatScore(side, n) {
+    var host = document.getElementById(side === 'w' ? 'scoreW' : 'scoreZ');
+    if (!host) return;
+    var rect = host.getBoundingClientRect();
+    var el = document.createElement('span');
+    el.className = 'score-float ' + (side === 'w' ? 'is-w' : 'is-z');
+    el.textContent = '+' + n;
+    el.style.left = (rect.left + rect.width / 2) + 'px';
+    el.style.top = (rect.top + rect.height / 2) + 'px';
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 920);
+  }
+
+  function award(side, n, opts) {
+    n = Number(n) || 0;
+    if (!n || (side !== 'w' && side !== 'z')) return;
+    session[side] += n;
+    updateScoreUI(side);
+    floatScore(side, n);
+    beep(660 + (side === 'w' ? 60 : 0), 0.08, 'sine', 0.03);
+    if (!opts || opts.toast !== false) {
+      toast(scoreSide(side) + ' +' + n + ' ♥', side === 'w' ? '💗' : '💜');
+    }
+  }
+
+  function awardBoth(n, opts) {
+    n = Number(n) || 0;
+    if (!n) return;
+    award('w', n, { toast: false });
+    award('z', n, { toast: false });
+    if (!opts || opts.toast !== false) toast('两人各 +' + n + ' ♥', '💞');
+  }
+
+  function spendScore(side, n) {
+    n = Number(n) || 0;
+    if (!n || session[side] < n) return false;
+    session[side] -= n;
+    updateScoreUI();
+    return true;
   }
 
   /* ---------------- 弹层 ---------------- */
@@ -632,43 +675,117 @@
     return open + body + '</svg>';
   }
 
+  /* ---------------- 小游戏公共件 ---------------- */
+  function frame(kicker, title, sub, body) {
+    return '<div class="game-view">' +
+      '<header class="g-head">' +
+        '<p class="overline">' + esc(kicker) + '</p>' +
+        '<h1 class="g-h1">' + esc(title) + '</h1>' +
+        '<p class="g-sub">' + esc(sub) + '</p>' +
+      '</header>' +
+      body +
+    '</div>';
+  }
+
+  function penalty(loserSide) {
+    var pool = DATA.penalties || [];
+    if (!pool.length) return Promise.resolve();
+    return sheet({
+      emoji: '🎴',
+      kicker: '输家惩罚 · ' + scoreSide(loserSide),
+      title: '抽到这一张',
+      text: pick(pool),
+      actions: [
+        { label: '做了', primary: true },
+        {
+          label: '再抽一张',
+          onClick: function () {
+            setTimeout(function () { penalty(loserSide); }, 80);
+          }
+        }
+      ]
+    });
+  }
+
+  function endMini(opts) {
+    opts = opts || {};
+    var winner = opts.winner || null;
+    var loser = winner ? (winner === 'w' ? 'z' : 'w') : null;
+    if (winner) award(winner, opts.points || 2);
+
+    var actions = [];
+    if (opts.penalty && loser) {
+      actions.push({
+        label: '让 ' + scoreSide(loser) + ' 抽惩罚',
+        primary: true,
+        onClick: function () { penalty(loser); }
+      });
+    }
+    actions.push({ label: '再来一局', primary: !opts.penalty, onClick: function () { route(); } });
+    actions.push({ label: '回大厅', onClick: function () { go('home'); } });
+
+    return sheet({
+      emoji: opts.emoji || '🎉',
+      kicker: opts.kicker || '这一局',
+      title: opts.title || (winner ? scoreSide(winner) + ' 赢了' : '结束'),
+      text: opts.text || '',
+      actions: actions
+    });
+  }
+
   /* ---------------- 首页 ---------------- */
   function mountHome(root) {
     var games = DATA.games || [];
-    var helloTxt = '今晚只有 ' + esc(nameA()) + ' 和 ' + esc(nameB()) + '。';
-    var cards = games.map(function (g, i) {
+    var groups = DATA.groups || [{ id: 'glance', name: '一瞥', time: '3–5 分钟', note: '先碰一下' }];
+    var current = groups[0].id;
+
+    function cardOf(g, i) {
       return '' +
-        '<a class="gcard' + (g.wide ? ' wide' : '') + '" data-tone="' + esc(g.tone || 'rose') + '" href="#/' + esc(g.id) + '">' +
+        '<a class="gcard" data-tone="' + esc(g.tone || 'rose') + '" href="#/' + esc(g.id) + '">' +
           '<span class="gnum">' + String(i + 1).padStart(2, '0') + '</span>' +
           '<span class="gicon" aria-hidden="true">' + g.icon + '</span>' +
           '<span class="gtitle">' + esc(g.title) + '</span>' +
           '<span class="gdesc">' + esc(g.desc) + '</span>' +
           '<span class="gtags">' + (g.tags || []).map(function (t) {
             return '<span class="tag">' + esc(t) + '</span>';
-          }).join('') + '</span>' +
+          }).join('') +
+          (g.reward ? '<span class="tag tag--reward">' + esc(g.reward) + '</span>' : '') +
+          '</span>' +
           '<span class="gcard-go">进入 →</span>' +
           '<span class="gcard-art" aria-hidden="true">' + art(g.id) + '</span>' +
         '</a>';
+    }
+
+    var tabsHTML = groups.map(function (g, i) {
+      return '<button type="button" class="cat-tab' + (i === 0 ? ' on' : '') + '" data-group="' + esc(g.id) + '">' +
+        '<b>' + esc(g.name) + '</b><span>' + esc(g.time) + '</span></button>';
     }).join('');
 
     root.innerHTML = '' +
       '<div class="hero">' +
         '<p class="overline">TWO PLAYERS · ONE ROOM</p>' +
-        '<p class="hero-hello">' + helloTxt + '</p>' +
+        '<p class="hero-hello">今晚只有 ' + esc(nameA()) + ' 和 ' + esc(nameB()) + '。</p>' +
         '<h1>关上门，<br>玩点<em>真的</em></h1>' +
-        '<p class="hero-lead">五个双人游戏，从聊天一路走到身体。输赢不重要，' +
+        '<p class="hero-lead">一瞥、耳语、长夜——按你们今晚有多少时间挑。输赢不重要，' +
           '别装睡就行。任何一张都可以跳过，安全词优先。</p>' +
         '<div class="hero-actions">' +
           '<button class="btn btn--primary" type="button" id="randomBtn"><span class="btn-ico">🎲</span>随机来一局</button>' +
-          '<a class="btn btn--ghost" href="#/ludo"><span class="btn-ico">🛫</span>从飞行棋开始</a>' +
         '</div>' +
       '</div>' +
 
+      '<div class="cat-tabs" id="catTabs" role="tablist">' + tabsHTML + '</div>' +
+
       '<section class="section-head">' +
-        '<h2>' + (['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'][games.length] || games.length) + '个游戏</h2>' +
-        '<span>ALL GAMES</span>' +
+        '<h2 id="groupName">' + esc(groups[0].name) + '</h2>' +
+        '<span id="groupMeta">' + esc(groups[0].time + ' · ' + groups[0].note) + '</span>' +
       '</section>' +
-      '<div class="game-grid">' + cards + '</div>' +
+      '<div class="game-grid" id="gameGrid"></div>' +
+
+      '<a class="shop-banner" href="#/shop">' +
+        '<span class="shop-banner-ico" aria-hidden="true">🎟️</span>' +
+        '<span class="shop-banner-main"><b>点单台</b><span>本局攒的 ♥，在这里花</span></span>' +
+        '<span class="shop-banner-go">进去 →</span>' +
+      '</a>' +
 
       '<section class="how">' +
         '<div class="how-step"><b>01</b><span>关上门<br>手机调成静音</span></div>' +
@@ -694,6 +811,39 @@
 
       '<p class="home-note">✧ 安全词优先，任何一张都可以跳过 ✧</p>';
 
+    var grid = root.querySelector('#gameGrid');
+    var nameEl = root.querySelector('#groupName');
+    var metaEl = root.querySelector('#groupMeta');
+    var tabBar = root.querySelector('#catTabs');
+
+    function renderGroup() {
+      var g = null;
+      for (var i = 0; i < groups.length; i++) {
+        if (groups[i].id === current) { g = groups[i]; break; }
+      }
+      if (!g) g = groups[0];
+      var list = games.filter(function (x) { return x.group === current; });
+      list.sort(function (a, b) { return (a.minutes || 99) - (b.minutes || 99); });
+      grid.innerHTML = list.length
+        ? list.map(cardOf).join('')
+        : '<p class="mini-note">这一类还在准备，先玩别的。</p>';
+      nameEl.textContent = g.name;
+      metaEl.textContent = g.time + ' · ' + g.note;
+      Array.prototype.forEach.call(tabBar.querySelectorAll('button'), function (b) {
+        b.classList.toggle('on', b.dataset.group === current);
+      });
+    }
+
+    tabBar.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-group]');
+      if (!btn) return;
+      current = btn.dataset.group;
+      sfx.tap();
+      renderGroup();
+    });
+
+    renderGroup();
+
     var randomBtn = root.querySelector('#randomBtn');
     if (randomBtn) {
       randomBtn.addEventListener('click', function () {
@@ -709,25 +859,21 @@
   }
 
   /* ---------------- 心动值说明 ---------------- */
-  function heartInfo() {
-    var levels = [
-      { at: 10, text: '一个 10 秒的拥抱' },
-      { at: 30, text: '一句只属于你们的暗号' },
-      { at: 60, text: '对方今晚必须答应一件小事' }
-    ];
-    var next = null;
-    for (var i = 0; i < levels.length; i++) {
-      if (state.hearts < levels[i].at) { next = levels[i]; break; }
-    }
+  function scoreInfo() {
     sheet({
-      emoji: '♥',
-      kicker: '心动值 ' + state.hearts,
-      title: next ? ('再攒 ' + (next.at - state.hearts) + ' 点，就能解锁' + next.text) : '今晚的心动值已经满了',
-      text: '在游戏里完成卡片、答对默契题、走到心里，都会攒心动值。它只属于这台手机，也属于今晚。',
-      note: levels.map(function (l) {
-        return (state.hearts >= l.at ? '✓ ' : '· ') + l.at + ' 点 — ' + l.text;
-      }).join('\n'),
-      actions: [{ label: '继续玩', primary: true }]
+      emoji: '💗',
+      kicker: '本局心动值',
+      title: nameA() + ' ' + session.w + ' · ' + session.z + ' ' + nameB(),
+      text: '谁做的卡、谁赢的局，分就进谁的颜色。刷新页面即清零，不保存任何记录。',
+      note: [
+        '主局：完成卡片按档 +1 / +2 / +3，赢家额外 +10。',
+        '热场：赢家 +2，输家抽一张惩罚。',
+        '点单台：3–30 ♥，每项本局限一次，一口价。'
+      ].join('\n'),
+      actions: [
+        { label: '去点单台', primary: true, onClick: function () { go('shop'); } },
+        { label: '继续玩' }
+      ]
     });
   }
 
@@ -794,7 +940,8 @@
       sfx.tap();
       go('home');
     });
-    document.getElementById('heartBtn').addEventListener('click', heartInfo);
+    var scoreBtn = document.getElementById('scoreBtn');
+    if (scoreBtn) scoreBtn.addEventListener('click', scoreInfo);
     document.getElementById('soundBtn').addEventListener('click', toggleSound);
 
     var timerBtn = document.getElementById('timerBtn');
@@ -813,7 +960,7 @@
     var soundBtn = document.getElementById('soundBtn');
     soundBtn.textContent = state.sound ? '🔊' : '🔇';
 
-    updateHeartUI(false);
+    updateScoreUI();
     route();
     window.addEventListener('hashchange', route);
   }
@@ -831,7 +978,13 @@
     closeSheet: closeSheet,
     toast: toast,
     confetti: confetti,
-    addHeart: addHeart,
+    award: award,
+    awardBoth: awardBoth,
+    spendScore: spendScore,
+    session: session,
+    frame: frame,
+    penalty: penalty,
+    endMini: endMini,
     buzz: buzz,
     openTimer: openTimer,
     openVibe: openVibe,

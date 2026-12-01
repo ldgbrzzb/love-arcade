@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>恋爱游戏厅 · 今晚玩点什么</title>
-  <meta name="description" content="飞行棋、真心话大冒险、心有灵犀、心动骰子、情话盲盒——两个人、一部手机就能开始的五个情侣小游戏。">
+  <meta name="description" content="一瞥、耳语、长夜——十五个双人小游戏，两个人、一部手机就能开始。">
   <meta name="theme-color" content="#160a15">
   <meta property="og:title" content="恋爱游戏厅">
-  <meta property="og:description" content="五个小游戏，一部手机，两个人。愿赌服输，输的人负责心动。">
+  <meta property="og:description" content="十五个双人小游戏，按今晚的时间挑：一瞥、耳语、长夜。">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23160a15'/%3E%3Cpath d='M50 84C28 66 12 51 12 35a19 19 0 0 1 38-7 19 19 0 0 1 38 7c0 16-16 31-38 49z' fill='%23ff6f91'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/games.css">
+  <link rel="stylesheet" href="assets/css/mini.css">
 </head>
 <body>
   <div class="bg" aria-hidden="true">
@@ -34,7 +35,11 @@
         </span>
       </a>
       <div class="top-right">
-        <button class="chip-heart" id="heartBtn" type="button" title="你们的心动值">♥ <span id="heartCount">0</span></button>
+        <button class="score-pill" id="scoreBtn" type="button" title="本局心动值">
+          <span class="score-side score-w"><b>W</b><span id="scoreW">0</span></span>
+          <span class="score-sep" aria-hidden="true"></span>
+          <span class="score-side score-z"><span id="scoreZ">0</span><b>Z</b></span>
+        </button>
         <button class="iconbtn" id="timerBtn" type="button" aria-label="计时器" title="计时器 · 震动">⏱</button>
         <button class="iconbtn" id="soundBtn" type="button" aria-label="开关声音">🔊</button>
       </div>
@@ -58,5 +63,16 @@
   <script src="assets/js/games/chemistry.js"></script>
   <script src="assets/js/games/dice.js"></script>
   <script src="assets/js/games/fortune.js"></script>
+  <script src="assets/js/games/reaction.js"></script>
+  <script src="assets/js/games/tug.js"></script>
+  <script src="assets/js/games/quick.js"></script>
+  <script src="assets/js/games/reverse.js"></script>
+  <script src="assets/js/games/chain.js"></script>
+  <script src="assets/js/games/twenty.js"></script>
+  <script src="assets/js/games/lip.js"></script>
+  <script src="assets/js/games/banned.js"></script>
+  <script src="assets/js/games/lies.js"></script>
+  <script src="assets/js/games/touch.js"></script>
+  <script src="assets/js/games/shop.js"></script>
 </body>
 </html>

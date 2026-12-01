@@ -1,4 +1,4 @@
-﻿/* 心动骰子 · 摇一下，今晚的随机指令 */
+/* 心动骰子 · 摇一下，今晚的随机指令 */
 (function () {
   'use strict';
 
@@ -155,7 +155,7 @@
     root.querySelector('#didBtn').addEventListener('click', function () {
       if (!current) return;
       pushHistory(current);
-      App.addHeart(1);
+      App.award(turn === 0 ? 'w' : 'z', tier + 1);
       App.confetti(6);
       App.sfx.ok();
       nextTurn();
@@ -175,6 +175,8 @@
       root.querySelectorAll('#tierSeg button').forEach(function (b) {
         b.classList.toggle('on', b === btn);
       });
+      var did = root.querySelector('#didBtn');
+      if (did) did.textContent = '做完了 · +' + (tier + 1) + ' ♥';
       tierNote.textContent = TIER_NOTES[tier];
       result.hidden = true;
       current = null;

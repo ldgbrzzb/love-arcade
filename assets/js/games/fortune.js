@@ -1,4 +1,4 @@
-﻿/* 情话盲盒 · 每天一件小事，把喜欢落到实处 */
+/* 情话盲盒 · 每天一件小事，把喜欢落到实处 */
 (function () {
   'use strict';
 
@@ -96,7 +96,7 @@
         '<p class="fort-note">每天只会有一张，明天打开会是新的。换一张也没关系，开心最重要。</p>';
 
       stage.querySelector('#didBtn').addEventListener('click', function () {
-        App.addHeart(2);
+        App.awardBoth(2);
         App.confetti(14);
         App.sfx.ok();
         App.toast('今天也认真喜欢了', '♥');

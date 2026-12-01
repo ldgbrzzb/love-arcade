@@ -1,4 +1,4 @@
-﻿/* 真心话大冒险 · 抽卡 */
+/* 真心话大冒险 · 抽卡 */
 (function () {
   'use strict';
 
@@ -143,6 +143,7 @@
         syncMeta();
         doneBtn.disabled = false;
         skipBtn.disabled = false;
+        doneBtn.textContent = '完成 · +' + (tier + 1) + ' ♥';
         drawBtn.textContent = '再抽一张';
       }, 180);
     }
@@ -150,7 +151,7 @@
     function finish(completed) {
       if (!card) return;
       if (completed) {
-        App.addHeart(1);
+        App.award(turn === 0 ? 'w' : 'z', tier + 1);
         App.confetti(8);
       }
       card = null;

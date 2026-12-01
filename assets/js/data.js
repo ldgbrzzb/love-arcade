@@ -18,9 +18,11 @@ window.DATA = {
       en: 'LOVE FLIGHT',
       desc: '每一格都有任务，到心里还有终局。一颗骰子，谁先到谁赢。',
       icon: '🛫',
-      tags: ['双人', '10–20 分钟', '最耐玩'],
+      tags: ['双人', '20 分钟', '最耐玩'],
       tone: 'rose',
-      wide: true
+      group: 'night',
+      minutes: 20,
+      reward: '赢家 +10'
     },
     {
       id: 'truth',
@@ -28,8 +30,11 @@ window.DATA = {
       en: 'TRUTH OR DARE',
       desc: '甜、酥、辣三档。甜的走心，辣的别装睡。',
       icon: '💋',
-      tags: ['双人', '随时', '心跳加速'],
-      tone: 'lilac'
+      tags: ['双人', '15 分钟', '心跳加速'],
+      tone: 'lilac',
+      group: 'night',
+      minutes: 15,
+      reward: '按卡计分'
     },
     {
       id: 'chemistry',
@@ -37,8 +42,11 @@ window.DATA = {
       en: 'SAME PAGE',
       desc: '同一道题，你们会选同一个答案吗？',
       icon: '💘',
-      tags: ['双人', '8 题', '越玩越懂'],
-      tone: 'peach'
+      tags: ['双人', '10 分钟', '越玩越懂'],
+      tone: 'peach',
+      group: 'whisper',
+      minutes: 10,
+      reward: '按题计分'
     },
     {
       id: 'dice',
@@ -46,8 +54,11 @@ window.DATA = {
       en: 'HEART ROLL',
       desc: '摇一下，今晚的随机指令就来了。',
       icon: '🎲',
-      tags: ['双人', '1 分钟', '上手最快'],
-      tone: 'gold'
+      tags: ['双人', '5 分钟', '上手最快'],
+      tone: 'gold',
+      group: 'glance',
+      minutes: 5,
+      reward: '按卡计分'
     },
     {
       id: 'fortune',
@@ -55,9 +66,139 @@ window.DATA = {
       en: 'LOVE BOX',
       desc: '每天一件小事，把喜欢落到实处。',
       icon: '💌',
-      tags: ['双人', '随缘', '适合日常'],
-      tone: 'peach'
+      tags: ['双人', '2 分钟', '适合日常'],
+      tone: 'peach',
+      group: 'glance',
+      minutes: 2,
+      reward: '两人 +2'
+    },
+    {
+      id: 'reaction',
+      title: '反应对决',
+      en: 'QUICK DRAW',
+      desc: '随机亮灯，先拍到自己那一边的人得分。',
+      icon: '⚡',
+      tags: ['双人', '3 分钟', '手快赢'],
+      tone: 'gold',
+      group: 'glance',
+      minutes: 3,
+      reward: '输家抽惩罚'
+    },
+    {
+      id: 'tug',
+      title: '双人拔河',
+      en: 'TUG OF WAR',
+      desc: '上下半屏各守一边，连点把绳结拉过界。',
+      icon: '💪',
+      tags: ['双人', '2 分钟', '连点'],
+      tone: 'rose',
+      group: 'glance',
+      minutes: 2,
+      reward: '输家抽惩罚'
+    },
+    {
+      id: 'quick',
+      title: '快问快答',
+      en: 'QUICK FIRE',
+      desc: '30 秒连答，停顿和答错都算失误。',
+      icon: '💬',
+      tags: ['双人', '3 分钟', '嘴快'],
+      tone: 'peach',
+      group: 'glance',
+      minutes: 3,
+      reward: '输家抽惩罚'
+    },
+    {
+      id: 'reverse',
+      title: '反向指令',
+      en: 'OPPOSITE',
+      desc: '说「抬手」要做「放手」，做错换人。',
+      icon: '🔄',
+      tags: ['双人', '4 分钟', '反应'],
+      tone: 'mint',
+      group: 'glance',
+      minutes: 4,
+      reward: '输家抽惩罚'
+    },
+    {
+      id: 'chain',
+      title: '词语接龙',
+      en: 'WORD CHAIN',
+      desc: '接得上就继续，接不上就受罚。',
+      icon: '🔗',
+      tags: ['双人', '5 分钟', '接得上吗'],
+      tone: 'lilac',
+      group: 'glance',
+      minutes: 5,
+      reward: '输家抽惩罚'
+    },
+    {
+      id: 'twenty',
+      title: '20 个问题',
+      en: 'TWENTY QUESTIONS',
+      desc: '只能问是非题，20 题内猜中对方想的词。',
+      icon: '❓',
+      tags: ['双人', '8 分钟', '只能问是非'],
+      tone: 'peach',
+      group: 'whisper',
+      minutes: 8,
+      reward: '输家抽惩罚'
+    },
+    {
+      id: 'lip',
+      title: '读唇猜词',
+      en: 'LIP READ',
+      desc: '只做口型不出声，60 秒内猜对最多。',
+      icon: '👄',
+      tags: ['双人', '6 分钟', '别出声'],
+      tone: 'lilac',
+      group: 'whisper',
+      minutes: 6,
+      reward: '输家抽惩罚'
+    },
+    {
+      id: 'banned',
+      title: '禁词挑战',
+      en: 'FORBIDDEN',
+      desc: '各有一个不能说的词，说了就掉一条命。',
+      icon: '🤐',
+      tags: ['双人', '5 分钟', '别说那个词'],
+      tone: 'gold',
+      group: 'whisper',
+      minutes: 5,
+      reward: '输家抽惩罚'
+    },
+    {
+      id: 'lies',
+      title: '眼神说谎',
+      en: 'TWO LIES',
+      desc: '三句话两真一假，猜中哪句是假。',
+      icon: '🎭',
+      tags: ['双人', '8 分钟', '两真一假'],
+      tone: 'rose',
+      group: 'whisper',
+      minutes: 8,
+      reward: '赢家 +6'
+    },
+    {
+      id: 'touch',
+      title: '盲摸猜猜',
+      en: 'BLIND TOUCH',
+      desc: '闭眼，让对方在你手心写一个字，猜出来。',
+      icon: '✋',
+      tags: ['双人', '10 分钟', '闭眼'],
+      tone: 'mint',
+      group: 'night',
+      minutes: 10,
+      reward: '赢家 +6'
     }
+  ],
+
+  /* ---------- 首页分组：按时长 + 情绪 ---------- */
+  groups: [
+    { id: 'glance', name: '一瞥', time: '3–5 分钟', note: '先碰一下' },
+    { id: 'whisper', name: '耳语', time: '5–10 分钟', note: '靠近一点' },
+    { id: 'night', name: '长夜', time: '10–20 分钟', note: '慢慢沉下去' }
   ],
 
   /* =========================================================
@@ -501,5 +642,71 @@ window.DATA = {
       '做完卡片加心动值：甜 +1、酥 +2、辣 +3；实在不行可以跳过。',
       '先走到「心里」的人赢；赢家进入三连终局：真心话、大冒险、一起收尾。'
     ]
+  },
+
+  /* ---------- 点单台 ---------- */
+  shop: [
+    { id: 'kiss', price: 3, name: '一个 5 秒的吻', note: '' },
+    { id: 'massage', price: 8, name: '按摩 3 分钟，部位你选', note: '' },
+    { id: 'undress', price: 10, name: '让对方脱掉一件，你指定', note: '' },
+    { id: 'command', price: 14, name: '对方听你指挥 3 分钟', note: '安全词优先' },
+    { id: 'scene', price: 22, name: '指定一个场景或姿势', note: '需对方同意' },
+    { id: 'wish', price: 30, name: '今晚的一个愿望', note: '需对方同意' }
+  ],
+
+  /* ---------- 输家惩罚池（一瞥/耳语小游戏） ---------- */
+  penalties: [    '对视 10 秒，先笑的人再抽一张。',
+    '学对方一句口头禅，要像。',
+    '让对方在你脸上画一笔（能擦的）。',
+    '脱掉一只袜子。',
+    '说三个优点，不能重复。',
+    '用撒娇的语气说一句「我错了」。',
+    '在对方耳边说一句悄悄话。',
+    '抱着对方 20 秒。',
+    '让对方指定一个昵称，叫三遍。',
+    '原地转三圈。',
+    '给对方按 30 秒肩膀。',
+    '闭眼，让对方在脸颊亲一下。'
+  ],
+
+  /* ---------- 小游戏词库 ---------- */
+  mini: {
+    touchWords: [
+      '月亮', '耳垂', '锁骨', '手心', '腰侧', '后颈',
+      '呼吸', '指尖', '心动', '靠近', '拥抱', '亲吻',
+      '额头', '眼睛', '名字', '晚安'
+    ],
+    touchParts: [
+      '手心', '手背', '小臂内侧', '后颈', '锁骨', '腰侧',
+      '耳后', '脚踝', '膝盖内侧', '肩膀', '背上', '脸侧'
+    ],
+    lipWords: [
+      '喜欢你', '想亲你', '看着我', '抱一下', '过来', '别走',
+      '今晚', '想你了', '亲一下', '笑一个', '靠近点', '别说话'
+    ],
+    topics: [
+      '第一次', '身体', '秘密', '遗憾', '欲望', '童年',
+      '尴尬', '未来', '对方的一个细节', '我们', '害怕', '愿望'
+    ],
+    quickQuestions: [
+      '最喜欢对方哪个部位？', '第一次接吻在哪？', '对方最怕什么？',
+      '最喜欢吃什么？', '最想去哪？', '最近一次哭是什么时候？',
+      '对方的口头禅？', '对方最讨厌的食物？', '第一次见面穿什么？',
+      '对方最擅长什么？', '对方最不擅长什么？', '对方最怕的动物？',
+      '对方最喜欢的花？', '对方最想去的地方？', '对方最尴尬的事？',
+      '对方最开心的一天？', '对方最难过的一天？', '对方最喜欢的歌？',
+      '对方最喜欢的电影？', '对方最想改的习惯？', '对方最珍惜的东西？',
+      '对方最怕失去什么？', '对方最想尝试什么？', '对方最不喜欢别人做什么？',
+      '对方最喜欢什么味道？', '对方最怕什么声音？', '对方最喜欢的季节？',
+      '对方最喜欢什么颜色？', '对方最想回到哪一年？', '对方最想对你说什么？'
+    ],
+    commands: [
+      '抬手', '摸头', '闭眼', '伸左手', '后退一步', '转一圈',
+      '点头', '笑一下', '抬脚', '放下手', '看左边', '站起来'
+    ],
+    bannedWords: [
+      '你', '我', '爱', '不要', '等一下', '真的', '喜欢', '可以', '没有', '为什么'
+    ],
+    chainSeeds: ['心动', '今晚', '月亮', '喜欢', '靠近', '温柔']
   }
 };

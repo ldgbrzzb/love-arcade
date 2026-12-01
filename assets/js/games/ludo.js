@@ -1,4 +1,4 @@
-﻿/* 心形飞行棋 · 每一格都有任务，越靠近心里越辣 */
+/* 心形飞行棋 · 每一格都有任务，越靠近心里越辣 */
 (function () {
   'use strict';
 
@@ -334,7 +334,7 @@
           {
             label: '完成了 · +' + hearts + ' ♥',
             primary: true,
-            onClick: function () { App.addHeart(hearts); }
+            onClick: function () { App.award(player === 0 ? 'w' : 'z', hearts); }
           },
           { label: '跳过这张' }
         ]
@@ -389,7 +389,12 @@
               label: '完成了 · +' + p.hearts + ' ♥',
               primary: true,
               onClick: function () {
-                App.addHeart(p.hearts);
+                if (p.key === 'together') {
+                  App.awardBoth(p.hearts);
+                } else {
+                  var side = (p.key === 'truth' ? st.home : 1 - st.home) === 0 ? 'w' : 'z';
+                  App.award(side, p.hearts);
+                }
                 App.confetti(10);
               }
             },
@@ -423,7 +428,7 @@
           emoji: '🏁',
           kicker: '走到心里了',
           title: winner + ' 先到',
-          text: winner + ' 赢了这一局。接下来是三张终局卡：一张真心话、一张大冒险、一张一起收尾——' +
+          text: winner + ' 赢了这一局，结束奖励 +10 ♥。接下来是三张终局卡：一张真心话、一张大冒险、一张一起收尾——' +
             '做完，今晚就到这里。' + loser + ' 负责心动。',
           actions: [
             { label: '进入终局', primary: true, onClick: playEndgame },
@@ -435,7 +440,7 @@
     }
 
     function AddWinnerHearts() {
-      App.addHeart(5);
+      App.award(st.home === 0 ? 'w' : 'z', 10);
     }
 
     function takeTurn() {
